@@ -3,12 +3,16 @@ name: Pune Marathi News
 on:
   workflow_dispatch:
   schedule:
-    - cron: '15 * * * *'
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: write
   pages: write
   id-token: write
+
+concurrency:
+  group: pune-news
+  cancel-in-progress: false
 
 jobs:
   generate-news:
@@ -24,21 +28,20 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: |
-          pip install edge-tts
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+        run: pip install requests beautifulsoup4
 
-      - name: Generate Marathi audio
+      - name: Find latest Akashvani news
         run: python generate_news.py
 
-      - name: Save news files
+      - name: Save news feed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed.json news.mp3
-          git commit -m "Update Marathi news" || exit 0
-          git push
+          git add feed.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Marathi news"
+            git push
+          fi
 
       - name: Build website
         uses: actions/jekyll-build-pages@v1
