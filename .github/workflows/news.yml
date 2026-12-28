@@ -1,22 +1,16 @@
-name: Pune Marathi News
+
+name: Pune Marathi News - Audio Test
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pune-news
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  generate-news:
+  test-audio:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -30,27 +24,11 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Find latest Akashvani news
+      - name: Force audio verification
+        run: rm -f feed.json
+
+      - name: Test audio reliability
         run: python generate_news.py
 
-      - name: Save news feed
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update Marathi news"
-            git push
-          fi
-
-      - name: Build website
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./
-          destination: ./_site
-
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-
-      - name: Deploy website
-        uses: actions/deploy-pages@v4
+      - name: Display generated feed
+        run: cat feed.json
