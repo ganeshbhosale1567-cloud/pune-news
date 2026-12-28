@@ -10,12 +10,38 @@ from urllib.parse import urljoin, urlparse
 PAGE_URL = "https://www.newsonair.gov.in/bulletins-city/pune/"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
-response = requests.get(
-    PAGE_URL,
-    headers=HEADERS,
-    timeout=60
-)
-response.raise_for_status()
+
+response = None
+
+for attempt in range(1, 6):
+    try:
+        print(f"Website connection attempt {attempt}/5")
+
+        response = requests.get(
+            PAGE_URL,
+            headers=HEADERS,
+            timeout=60
+        )
+
+        response.raise_for_status()
+        print("Website connected successfully.")
+        break
+
+    except requests.exceptions.RequestException as e:
+        response = None
+        print(f"Connection failed: {e}")
+
+        if attempt < 5:
+            wait = attempt * 15
+            print(f"Retrying in {wait} seconds...")
+            time.sleep(wait)
+
+if response is None:
+    raise RuntimeError(
+        "Akashvani website unavailable. "
+        "Previous news feed preserved."
+    )
+
 
 soup = BeautifulSoup(response.text, "html.parser")
 news_url = None
